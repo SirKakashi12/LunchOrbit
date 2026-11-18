@@ -80,7 +80,7 @@ function check_signin_errors(): void
             <div class="signin-overlay">
                 <div class="signin-overlay-panel">
                     <h1 class="signin-title">
-                        Hi Wellcome to Lunch Orbit<br>Seek them out or Find
+                        Hi Welcome to Lunch Orbit<br>Seek them out or Find
                     </h1>
 
                     <p>
