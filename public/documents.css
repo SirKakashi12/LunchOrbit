@@ -1,0 +1,159 @@
+/* ==========================
+   DOCUMENTS (profile picture, resume, certificates)
+   Shared by jobSeekers/view.php and recruiters/view.php.
+   Uses the CSS variables already defined in each module's style.css.
+========================== */
+
+.doc-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(37, 40, 59, 0.03);
+}
+
+.doc-panel h3 {
+    font-size: 16px;
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+
+.doc-panel h4 {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.doc-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.doc-hint,
+.doc-meta {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.doc-meta {
+    margin-top: 4px;
+}
+
+.doc-link {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.doc-link:hover {
+    text-decoration: underline;
+}
+
+.doc-picture-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.doc-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.doc-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 34px;
+    font-weight: bold;
+}
+
+.doc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.doc-row:last-of-type {
+    border-bottom: none;
+}
+
+.doc-upload {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0 6px;
+}
+
+.doc-upload input[type="text"],
+.doc-upload input[type="file"] {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fafaff;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.doc-picture-row form + p,
+.doc-picture-row .doc-meta + form {
+    margin-top: 8px;
+}
+
+/* Profile strength */
+
+.doc-progress {
+    height: 8px;
+    margin: 14px 0;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.doc-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+}
+
+.doc-checklist {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    list-style: none;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.doc-checklist li.done {
+    color: #198754;
+    font-weight: bold;
+}
+
+/* Small avatar in the top bar */
+
+.account-avatar-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}

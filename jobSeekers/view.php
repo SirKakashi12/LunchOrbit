@@ -10,6 +10,8 @@ if (!isset($_SESSION["user_id"])) {
 require_once "../private/database.php";
 require_once "model.php";
 require_once "contr.php";
+require_once "documents_model.php";
+require_once "documents_contr.php";
 
 function escape_value($value): string
 {
@@ -137,6 +139,7 @@ if ($page === "profile" && isset($_SESSION["jobseekerFormInput"]) && is_array($_
 }
 
 $_SESSION["profileInfo"] = $profileInfo;
+$_SESSION["profileDocuments"] = build_profile_documents($pdo, $seekerId, $profileInfo);
 
 $pageCopy = [
     "dashboard" => ["Job Seeker Dashboard", "See open roles, applications, and saved jobs."],
@@ -209,6 +212,7 @@ function check_profile_errors(): void
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LunchOrbit - <?php echo escape_value($pageTitle); ?></title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../public/documents.css">
 </head>
 <body>
 
@@ -228,7 +232,11 @@ function check_profile_errors(): void
 
                 <div class="account-info">
                     <div class="account-avatar">
-                          <?php echo escape_value(strtoupper(substr($_SESSION["user_username"] ?? "J", 0, 1))); ?>
+                         <?php if (!empty($_SESSION["profileDocuments"]["picture"])): ?>
+                            <img class="account-avatar-img" src="file.php?id=<?php echo (int) $_SESSION["profileDocuments"]["picture"]["document_id"]; ?>" alt="Profile picture">
+                        <?php else: ?>
+                            <?php echo escape_value(strtoupper(substr($_SESSION["user_username"] ?? "J", 0, 1))); ?>
+                        <?php endif; ?>
                    </div>
 
                     <div>
@@ -246,6 +254,7 @@ function check_profile_errors(): void
                      require_once "findjob.php";
                      require_once "applications.php";
                      require_once "savedjob.php";
+                     require_once "profile_documents.php";
                      require_once "profile.php";
                      ?>
 
@@ -348,4 +357,5 @@ unset($_SESSION["findJobData"]);
 unset($_SESSION["currentJob"]);
 unset($_SESSION["applicationData"]);
 unset($_SESSION["savedJobData"]);
+unset($_SESSION["profileDocuments"]);
 ?>

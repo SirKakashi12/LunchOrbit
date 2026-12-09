@@ -256,7 +256,7 @@ if (($_GET["page"] ?? "") === "applicants"):
     </tr>
     <?php endif; ?>
 </table>
-
+<?php require "applicant_documents.php"; ?>
 <table class="profile-table">
     <tr>
         <td>Personal Info</td>

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 // profile
-
+require_once __DIR__ . "/documents_model.php";
 
 function get_recruiter_user_info(PDO $pdo, int $user_id): array|false
 {
@@ -698,7 +698,7 @@ function get_applicant_profile_for_recruiter(PDO $pdo, int $user_id, int $applic
         "preferred_work_setup" => (string) ($profile["preferred_work_setup"] ?? "any"),
         "preferred_employment_type" => (string) ($profile["preferred_employment_type"] ?? "any"),
         "skills" => $skillsStmt->fetchAll(PDO::FETCH_COLUMN),
-    ];
+        "documents" => $application["status"] === "withdrawn"? []: get_applicant_documents($pdo, (int) $application["jobseekers_id"]),];
 }
 
 function update_owned_application_status(PDO $pdo, int $user_id, int $application_id, string $status): bool

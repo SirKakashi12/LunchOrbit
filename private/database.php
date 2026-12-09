@@ -219,8 +219,6 @@ try {
             jobseekers_id INT UNSIGNED NOT NULL,
 
             cover_letter TEXT NULL,
-            resume_path VARCHAR(255) NULL,
-
             status ENUM(
                 'pending',
                 'reviewing',
@@ -328,6 +326,26 @@ try {
                 ON DELETE CASCADE
         ) ENGINE=InnoDB;
     ");
+
+    $pdo->exec("
+    CREATE TABLE IF NOT EXISTS jobseeker_documents (
+        document_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        jobseekers_id INT UNSIGNED NOT NULL,
+        document_type ENUM('profile_picture','resume','certificate') NOT NULL,
+        document_title VARCHAR(150) NULL,      
+        original_name VARCHAR(255) NOT NULL,   
+        stored_name VARCHAR(100) NOT NULL UNIQUE, 
+        mime_type VARCHAR(100) NOT NULL,
+        file_size INT UNSIGNED NOT NULL,
+        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+        FOREIGN KEY (jobseekers_id)
+            REFERENCES jobseekers(jobseekers_id)
+            ON DELETE CASCADE,
+
+        INDEX idx_document_owner_type (jobseekers_id, document_type)
+    ) ENGINE=InnoDB;
+");
 
 
 } catch (PDOException $e) {
