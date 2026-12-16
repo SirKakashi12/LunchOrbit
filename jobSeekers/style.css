@@ -10,16 +10,20 @@
 }
 
 :root {
-    --primary: #6558d3;
-    --primary-light: #eeecff;
-    --sidebar-bg: #171a2b;
-    --sidebar-text: #a6a9bd;
-    --background: #f5f6fa;
+    --primary: #ec4899;
+    --primary-hover: #db2777;
+    --primary-light: #fff1f5;
+    --sidebar-bg: #2b252a;
+    --sidebar-text: #e9dce2;
+    --background: #fff5f8;
     --surface: #ffffff;
-    --text-primary: #25283b;
-    --text-secondary: #85899b;
-    --border: #e9eaf0;
-    --danger: #e05260;
+    --text-primary: #392d34;
+    --text-secondary: #826f78;
+    --border: #f1dce5;
+    --danger: #d9485f;
+    --field-bg: #fffafd;
+    --field-readonly-bg: #fff6fa;
+    --focus-ring: rgba(236, 72, 153, 0.15);
 }
 
 body {
@@ -68,7 +72,7 @@ body {
 }
 
 .brand h2 span {
-    color: #9387ff;
+    color: #fbcfe8;
 }
 
 .brand p {
@@ -78,7 +82,7 @@ body {
 }
 
 .nav-heading {
-    color: #777c96;
+    color: #d9c4ce;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 1.5px;
@@ -117,7 +121,7 @@ body {
 }
 
 .nav-link:hover {
-    background: #272b43;
+    background: #44363e;
     color: white;
 }
 
@@ -129,7 +133,7 @@ body {
 .sidebar-bottom {
     margin-top: auto;
     padding-top: 25px;
-    border-top: 1px solid #303349;
+    border-top: 1px solid #5a4650;
 }
 
 .sidebar-bottom form {
@@ -137,8 +141,8 @@ body {
 }
 
 .nav-link.logout:hover {
-    background: #3a2634;
-    color: #ff8993;
+    background: #4c303d;
+    color: #ffcedb;
 }
 
 button.nav-link {
@@ -151,8 +155,8 @@ button.nav-link {
 }
 
 button.nav-link.logout:hover {
-    background: #3a2634;
-    color: #ff8993;
+    background: #4c303d;
+    color: #ffcedb;
 }
 
 
@@ -391,7 +395,7 @@ button.nav-link.logout:hover {
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 25px;
-    box-shadow: 0 2px 8px rgba(37, 40, 59, 0.03);
+    box-shadow: 0 2px 8px rgba(57, 45, 52, 0.04);
 }
 
 /* Table heading */
@@ -439,7 +443,7 @@ button.nav-link.logout:hover {
     border: 1px solid var(--border);
     border-radius: 7px;
 
-    background: #fafaff;
+    background: #fffafd;
     color: var(--text-primary);
 
     font-family: inherit;
@@ -456,8 +460,8 @@ button.nav-link.logout:hover {
 }
 
 .profile-table button:disabled {
-    background: #d5d5df;
-    color: #85899b;
+    background: #f0e6eb;
+    color: #826f78;
     cursor: not-allowed;
     opacity: 0.7;
 }
@@ -465,7 +469,7 @@ button.nav-link.logout:hover {
 .profile-table input[readonly],
 .profile-table textarea[readonly],
 .profile-table select:disabled {
-    background: #f5f6fa;
+    background: #fff5f8;
     cursor: default;
 }
 
@@ -508,7 +512,7 @@ button.nav-link.logout:hover {
 }
 
 .profile-table button:first-of-type:hover {
-    background: #dedaff;
+    background: #ffe0ed;
 }
 
 /* Update button */
@@ -518,7 +522,7 @@ button.nav-link.logout:hover {
 }
 
 .profile-table button:last-of-type:hover {
-    background: #5145b5;
+    background: #db2777;
 }
 .profile-table input[readonly]:hover {
     border-color: var(--border);
@@ -629,7 +633,7 @@ button.nav-link.logout:hover {
     border-collapse: separate;
     border-spacing: 0;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(37, 40, 59, 0.03);
+    box-shadow: 0 2px 8px rgba(57, 45, 52, 0.04);
 }
 
 .job-table td {
@@ -681,7 +685,7 @@ button.nav-link.logout:hover {
 .job-table select:focus,
 .job-table textarea:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(101, 88, 211, 0.10);
+    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
 }
 
 .job-table input::placeholder,
@@ -719,7 +723,7 @@ button.nav-link.logout:hover {
 }
 
 .job-btn-primary:hover {
-    background: #5145b5;
+    background: #db2777;
 }
 
 .job-btn-secondary {
@@ -728,7 +732,7 @@ button.nav-link.logout:hover {
 }
 
 .job-btn-secondary:hover {
-    background: #dedaff;
+    background: #ffe0ed;
 }
 
 .job-table tr:first-child .job-btn-secondary {
@@ -801,7 +805,7 @@ button.nav-link.logout:hover {
     border: 1px solid var(--border);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(37, 40, 59, 0.03);
+    box-shadow: 0 2px 8px rgba(57, 45, 52, 0.04);
 }
 
 .job-view-section table {
@@ -986,15 +990,15 @@ button.nav-link.logout:hover {
     border-collapse: separate;
     border-spacing: 0;
 
-    box-shadow: 0 2px 8px rgba(37, 40, 59, 0.04);
+    box-shadow: 0 2px 8px rgba(57, 45, 52, 0.05);
     transition: 0.2s ease;
 }
 
 /* Hover effect */
 .job-listing:hover {
-    border-color: #d8d4fa;
+    border-color: #fbd5e7;
     border-left-color: var(--primary);
-    box-shadow: 0 5px 14px rgba(37, 40, 59, 0.08);
+    box-shadow: 0 5px 14px rgba(57, 45, 52, 0.08);
     transform: translateY(-2px);
 }
 
@@ -1128,3 +1132,181 @@ button.nav-link.logout:hover {
 }
 
 
+
+
+/* ==========================================
+   LUNCHORBIT PINK THEME + PROFILE FORM POLISH
+   Visual styles only; existing form behavior is unchanged.
+========================================== */
+
+.brand h2 span {
+    color: #fbcfe8;
+}
+
+.nav-link {
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-link:hover {
+    background: rgba(236, 72, 153, 0.14);
+    color: #ffffff;
+}
+
+.nav-link.active {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(236, 72, 153, 0.2);
+}
+
+.profile-table {
+    table-layout: fixed;
+    border-color: var(--border);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(57, 45, 52, 0.06);
+}
+
+.profile-table td:first-child {
+    width: 58%;
+}
+
+.profile-table td:nth-child(2),
+.profile-table td:nth-child(3) {
+    width: 21%;
+}
+
+.profile-table td[colspan="3"] {
+    width: 100%;
+}
+
+.profile-table input,
+.profile-table select,
+.profile-table textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 46px;
+    margin: 8px 0 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--field-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    box-shadow: inset 0 1px 2px rgba(57, 45, 52, 0.025);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.profile-table textarea {
+    min-height: 132px;
+    resize: vertical;
+}
+
+.profile-table input::placeholder,
+.profile-table textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
+}
+
+.profile-table input:focus,
+.profile-table select:focus,
+.profile-table textarea:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+    background: #ffffff;
+}
+
+.profile-table input[readonly],
+.profile-table textarea[readonly],
+.profile-table select:disabled {
+    background: var(--field-readonly-bg);
+    color: var(--text-secondary);
+    border-color: var(--border);
+    box-shadow: none;
+    cursor: default;
+}
+
+.profile-table .edit-btn {
+    min-height: 42px;
+    padding: 10px 20px;
+    border: 1px solid #f5c2d9;
+    border-radius: 9px;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+}
+
+.profile-table .edit-btn:hover {
+    background: #ffe0ed;
+}
+
+.profile-table .update-btn:not(:disabled) {
+    min-height: 42px;
+    padding: 10px 20px;
+    border: 1px solid var(--primary);
+    border-radius: 9px;
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.profile-table .update-btn:not(:disabled):hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.profile-table .update-btn:disabled {
+    border: 1px solid #eadde3;
+    background: #f3edf0;
+    color: #a3949b;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.profile-table .skill-add-area {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.profile-table .skill-add-area input {
+    flex: 1 1 220px;
+    width: auto;
+    margin-top: 0;
+}
+
+.profile-table .skill-add-area button {
+    min-height: 42px;
+    border-radius: 9px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@media (max-width: 650px) {
+    .profile-table td {
+        padding: 12px 10px;
+    }
+
+    .profile-table td:first-child {
+        width: 58%;
+    }
+
+    .profile-table td:nth-child(2),
+    .profile-table td:nth-child(3) {
+        width: 21%;
+    }
+
+    .profile-table .edit-btn,
+    .profile-table .update-btn {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+}
