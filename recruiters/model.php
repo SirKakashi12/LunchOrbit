@@ -533,7 +533,7 @@ function delete_owned_job_post(PDO $pdo, int $user_id, int $job_id): bool
 
 // applicant page
 
-function get_recruiter_applicants(PDO $pdo, int $user_id, int $job_id = 0): array
+function get_recruiter_applicants(PDO $pdo, int $user_id, int $job_id = 0, string $status = ""): array
 {
     $query = "
         SELECT
@@ -551,7 +551,14 @@ function get_recruiter_applicants(PDO $pdo, int $user_id, int $job_id = 0): arra
             js.degree_course,
             js.work_experience_level,
             js.city,
-            js.province
+            js.province,
+            (
+                SELECT MIN(TIMESTAMP(i.interview_date, i.start_time))
+                FROM interview_schedules i
+                WHERE i.application_id = a.application_id
+                AND i.status IN ('scheduled', 'rescheduled')
+                AND TIMESTAMP(i.interview_date, i.end_time) >= NOW()
+            ) AS next_interview_at
         FROM applications a
         INNER JOIN job_posts jp
             ON a.job_id = jp.job_id
@@ -568,6 +575,10 @@ function get_recruiter_applicants(PDO $pdo, int $user_id, int $job_id = 0): arra
         $query .= " AND jp.job_id = :job_id";
     }
 
+    if ($status !== "") {
+        $query .= " AND a.status = :status";
+    }
+
     $query .= " ORDER BY a.applied_at DESC";
 
     $stmt = $pdo->prepare($query);
@@ -577,10 +588,15 @@ function get_recruiter_applicants(PDO $pdo, int $user_id, int $job_id = 0): arra
         $stmt->bindValue(":job_id", $job_id, PDO::PARAM_INT);
     }
 
+    if ($status !== "") {
+        $stmt->bindValue(":status", $status);
+    }
+
     $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+
 
 function get_owned_application(PDO $pdo, int $user_id, int $application_id): array|false
 {
@@ -789,7 +805,9 @@ function get_recruiter_dashboard(PDO $pdo, int $user_id): array
             COALESCE(SUM(CASE WHEN a.status = 'pending' THEN 1 ELSE 0 END), 0) AS pending,
             COALESCE(SUM(CASE WHEN a.status = 'reviewing' THEN 1 ELSE 0 END), 0) AS reviewing,
             COALESCE(SUM(CASE WHEN a.status = 'shortlisted' THEN 1 ELSE 0 END), 0) AS shortlisted,
+            COALESCE(SUM(CASE WHEN a.status = 'assessment' THEN 1 ELSE 0 END), 0) AS assessment,
             COALESCE(SUM(CASE WHEN a.status = 'interview' THEN 1 ELSE 0 END), 0) AS interview,
+            COALESCE(SUM(CASE WHEN a.status = 'final_interview' THEN 1 ELSE 0 END), 0) AS final_interview,
             COALESCE(SUM(CASE WHEN a.status = 'accepted' THEN 1 ELSE 0 END), 0) AS accepted,
             COALESCE(SUM(CASE WHEN a.status = 'rejected' THEN 1 ELSE 0 END), 0) AS rejected,
             COALESCE(SUM(CASE WHEN a.status = 'withdrawn' THEN 1 ELSE 0 END), 0) AS withdrawn
@@ -842,6 +860,8 @@ function get_recruiter_dashboard(PDO $pdo, int $user_id): array
         "reviewing" => (int) ($applications["reviewing"] ?? 0),
         "shortlisted" => (int) ($applications["shortlisted"] ?? 0),
         "interview" => (int) ($applications["interview"] ?? 0),
+        "assessment" => (int) ($applications["assessment"] ?? 0),
+        "final_interview" => (int) ($applications["final_interview"] ?? 0),
         "accepted" => (int) ($applications["accepted"] ?? 0),
         "rejected" => (int) ($applications["rejected"] ?? 0),
         "withdrawn" => (int) ($applications["withdrawn"] ?? 0),

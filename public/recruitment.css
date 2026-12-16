@@ -1,0 +1,363 @@
+/* ==========================
+   RECRUITMENT (status history, interviews, messages)
+   Shared by jobSeekers/view.php and recruiters/view.php.
+   Uses the CSS variables already defined in each module's style.css.
+========================== */
+
+.rc-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(37, 40, 59, 0.03);
+}
+
+.rc-panel h3 {
+    font-size: 16px;
+    color: var(--primary);
+    margin-bottom: 12px;
+}
+
+.rc-muted {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.rc-meta {
+    font-size: 13px;
+    color: var(--text-primary);
+    margin-top: 4px;
+    line-height: 1.6;
+}
+
+.rc-link {
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.rc-link:hover {
+    text-decoration: underline;
+}
+
+a.job-btn {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.rc-table {
+    margin-top: 0;
+}
+
+/* Badges */
+
+.rc-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.rc-badge-cancelled {
+    background: #fce8eb;
+    color: var(--danger);
+}
+
+.rc-badge-completed {
+    background: #e6f5ed;
+    color: #198754;
+}
+
+.rc-badge-interview {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+/* Progress list */
+
+.rc-stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin-bottom: 14px;
+}
+
+.rc-stages li {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.rc-stages li.rc-stage-done {
+    background: #e6f5ed;
+    border-color: #e6f5ed;
+    color: #198754;
+}
+
+.rc-stages li.rc-stage-current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: bold;
+}
+
+.rc-note {
+    background: var(--primary-light);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Forms */
+
+.rc-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.rc-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text-secondary);
+}
+
+.rc-form input,
+.rc-form select,
+.rc-form textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.rc-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.rc-wide {
+    grid-column: 1 / -1;
+}
+
+/* Interviews */
+
+.rc-interview {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+}
+
+.rc-interview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.rc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: flex-start;
+}
+
+.rc-actions form {
+    margin: 0;
+}
+
+.rc-details {
+    width: 100%;
+}
+
+.rc-details summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.rc-details summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Chat */
+
+.rc-chat-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+}
+
+.rc-chat-list,
+.rc-chat-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.rc-chat-list h3 {
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 12px;
+}
+
+.rc-chat-item {
+    position: relative;
+    display: block;
+    padding: 12px 40px 12px 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.rc-chat-item strong,
+.rc-chat-item span {
+    display: block;
+    font-size: 13px;
+}
+
+.rc-chat-item span {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.rc-chat-item.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.rc-unread {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-width: 22px;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: bold;
+    text-align: center;
+}
+
+.rc-chat-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.rc-chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 360px;
+    overflow-y: auto;
+    padding: 14px 4px;
+}
+
+.rc-bubble {
+    max-width: 75%;
+    padding: 9px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.rc-bubble-text {
+    white-space: pre-wrap;
+}
+
+.rc-bubble-mine {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #fff;
+}
+
+.rc-bubble-theirs {
+    align-self: flex-start;
+    background: var(--primary-light);
+    color: var(--text-primary);
+}
+
+.rc-bubble-time {
+    margin-top: 4px;
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+.rc-chat-state {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+    padding-top: 14px;
+}
+
+.rc-chat-notice {
+    background: #fff3cd;
+    color: #664d03;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.rc-chat-error {
+    color: var(--danger);
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.rc-chat-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+.rc-chat-form textarea {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: none;
+}
+
+@media (max-width: 800px) {
+    .rc-chat-layout,
+    .rc-form {
+        grid-template-columns: 1fr;
+    }
+}

@@ -8,6 +8,8 @@ if (isset($_GET["page"]) && $_GET["page"] === "dashboard") {
     $pending = (int) ($dashboard["pending"] ?? 0);
     $accepted = (int) ($dashboard["accepted"] ?? 0);
     $recentApplicants = $dashboard["recent_applicants"] ?? [];
+    $upcomingInterviews = (int) ($dashboard["upcoming_interviews"] ?? 0);
+    $unreadMessages = (int) ($dashboard["unread_messages"] ?? 0);
 
     $jobBreakdown = [
         "Published" => (int) ($dashboard["active_jobs"] ?? 0),
@@ -20,7 +22,9 @@ if (isset($_GET["page"]) && $_GET["page"] === "dashboard") {
         "Pending" => (int) ($dashboard["pending"] ?? 0),
         "Reviewing" => (int) ($dashboard["reviewing"] ?? 0),
         "Shortlisted" => (int) ($dashboard["shortlisted"] ?? 0),
+        "Assessment" => (int) ($dashboard["assessment"] ?? 0),
         "Interview" => (int) ($dashboard["interview"] ?? 0),
+        "Final Interview" => (int) ($dashboard["final_interview"] ?? 0),
         "Accepted" => (int) ($dashboard["accepted"] ?? 0),
         "Rejected" => (int) ($dashboard["rejected"] ?? 0),
         "Withdrawn" => (int) ($dashboard["withdrawn"] ?? 0),
@@ -57,6 +61,16 @@ if (isset($_GET["page"]) && $_GET["page"] === "dashboard") {
     echo '    <div class="stat-card">';
     echo '        <p>Accepted Applicants</p>';
     echo '        <h2>' . $accepted . '</h2>';
+    echo '    </div>';
+
+    echo '    <div class="stat-card">';
+    echo '        <p>Upcoming Interviews</p>';
+    echo '        <h2>' . $upcomingInterviews . '</h2>';
+    echo '    </div>';
+
+    echo '    <div class="stat-card">';
+    echo '        <p>Unread Messages</p>';
+    echo '        <h2>' . $unreadMessages . '</h2>';
     echo '    </div>';
 
     echo '</div>';

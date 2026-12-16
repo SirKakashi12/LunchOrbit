@@ -6,6 +6,10 @@ if ($currentPage === "job") {
     $currentPage = "jobs";
 }
 
+if ($currentPage === "application") {
+    $currentPage = "applications";
+}
+
 function nav_link_class(string $currentPage, string $page): string
 {
     return $currentPage === $page ? "nav-link active" : "nav-link";
@@ -48,6 +52,22 @@ echo '            <button type="submit" name="navigate" value="saved" class="' .
 echo '                <span>▣</span> Saved Jobs';
 echo '            </button>';
 echo '        </form>';
+
+
+// Interviews
+echo '        <form action="jobseekers.php" method="POST">';
+echo '            <button type="submit" name="navigate" value="interviews" class="' . nav_link_class($currentPage, "interviews") . '">';
+echo '                <span>◷</span> My Interviews';
+echo '            </button>';
+echo '        </form>';
+
+// Messages
+echo '        <form action="jobseekers.php" method="POST">';
+echo '            <button type="submit" name="navigate" value="messages" class="' . nav_link_class($currentPage, "messages") . '">';
+echo '                <span>✉</span> Messages';
+echo '            </button>';
+echo '        </form>';
+
 
 // Profile
 echo '        <form action="jobseekers.php" method="POST">';

@@ -1,5 +1,5 @@
 <?php
-
+date_default_timezone_set("Asia/Manila");
 $host = 'localhost';
 $dbname = 'lunchorbit';
 $dbusername = 'root';
@@ -11,6 +11,7 @@ try {
 
     $pdo->exec("CREATE DATABASE IF NOT EXISTS $dbname");
     $pdo->exec("USE $dbname");
+    $pdo->exec("SET time_zone = '+08:00'");
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS users (
             user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -223,7 +224,9 @@ try {
                 'pending',
                 'reviewing',
                 'shortlisted',
+                'assessment',
                 'interview',
+                'final_interview',
                 'accepted',
                 'rejected',
                 'withdrawn'
@@ -328,25 +331,108 @@ try {
     ");
 
     $pdo->exec("
-    CREATE TABLE IF NOT EXISTS jobseeker_documents (
-        document_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-        jobseekers_id INT UNSIGNED NOT NULL,
-        document_type ENUM('profile_picture','resume','certificate') NOT NULL,
-        document_title VARCHAR(150) NULL,      
-        original_name VARCHAR(255) NOT NULL,   
-        stored_name VARCHAR(100) NOT NULL UNIQUE, 
-        mime_type VARCHAR(100) NOT NULL,
-        file_size INT UNSIGNED NOT NULL,
-        uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CREATE TABLE IF NOT EXISTS jobseeker_documents (
+            document_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            jobseekers_id INT UNSIGNED NOT NULL,
+            document_type ENUM('profile_picture','resume','certificate') NOT NULL,
+            document_title VARCHAR(150) NULL,      
+            original_name VARCHAR(255) NOT NULL,   
+            stored_name VARCHAR(100) NOT NULL UNIQUE, 
+            mime_type VARCHAR(100) NOT NULL,
+            file_size INT UNSIGNED NOT NULL,
+            uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-        FOREIGN KEY (jobseekers_id)
-            REFERENCES jobseekers(jobseekers_id)
-            ON DELETE CASCADE,
+            FOREIGN KEY (jobseekers_id)
+                REFERENCES jobseekers(jobseekers_id)
+                ON DELETE CASCADE,
 
-        INDEX idx_document_owner_type (jobseekers_id, document_type)
-    ) ENGINE=InnoDB;
-");
+            INDEX idx_document_owner_type (jobseekers_id, document_type)
+        ) ENGINE=InnoDB;
+    ");
 
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS application_status_history (
+            history_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            application_id INT UNSIGNED NOT NULL,
+            previous_status VARCHAR(20) NULL,
+            new_status VARCHAR(20) NOT NULL,
+            changed_by_user_id INT UNSIGNED NULL,
+            remarks TEXT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+            FOREIGN KEY (application_id)
+                REFERENCES applications(application_id)
+                ON DELETE CASCADE,
+
+            FOREIGN KEY (changed_by_user_id)
+                REFERENCES users(user_id)
+                ON DELETE SET NULL,
+
+            INDEX idx_history_application (application_id, created_at)
+        ) ENGINE=InnoDB;
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS interview_schedules (
+            interview_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            application_id INT UNSIGNED NOT NULL,
+            round_number TINYINT UNSIGNED NOT NULL DEFAULT 1,
+            interview_title VARCHAR(150) NOT NULL,
+            interview_date DATE NOT NULL,
+            start_time TIME NOT NULL,
+            end_time TIME NOT NULL,
+            interview_type ENUM('online', 'face_to_face') NOT NULL,
+            location VARCHAR(255) NULL,
+            meeting_link VARCHAR(500) NULL,
+            instructions TEXT NULL,
+            status ENUM('scheduled', 'rescheduled', 'completed', 'cancelled') NOT NULL DEFAULT 'scheduled',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+            FOREIGN KEY (application_id)
+                REFERENCES applications(application_id)
+                ON DELETE CASCADE,
+
+            UNIQUE KEY unique_interview_round (application_id, round_number),
+            INDEX idx_interview_date (interview_date, start_time)
+        ) ENGINE=InnoDB;
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS conversations (
+            conversation_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            application_id INT UNSIGNED NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+            FOREIGN KEY (application_id)
+                REFERENCES applications(application_id)
+                ON DELETE CASCADE,
+
+            UNIQUE KEY unique_conversation_application (application_id)
+        ) ENGINE=InnoDB;
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS messages (
+            message_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            conversation_id INT UNSIGNED NOT NULL,
+            sender_user_id INT UNSIGNED NOT NULL,
+            message_body TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            read_at TIMESTAMP NULL DEFAULT NULL,
+
+            FOREIGN KEY (conversation_id)
+                REFERENCES conversations(conversation_id)
+                ON DELETE CASCADE,
+
+            FOREIGN KEY (sender_user_id)
+                REFERENCES users(user_id)
+                ON DELETE CASCADE,
+
+            INDEX idx_messages_conversation (conversation_id, message_id),
+            INDEX idx_messages_unread (conversation_id, sender_user_id, read_at)
+        ) ENGINE=InnoDB;
+    ");
 
 } catch (PDOException $e) {
     die("Error: " . $e->getMessage());

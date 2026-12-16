@@ -289,7 +289,7 @@ function get_jobseeker_dashboard(PDO $pdo, int $user_id): array
                 SELECT COUNT(*)
                 FROM applications
                 WHERE jobseekers_id = :reviewing_jobseekers_id
-                AND status IN ('reviewing', 'shortlisted', 'interview')
+                AND status IN ('reviewing', 'shortlisted', 'assessment', 'interview', 'final_interview')
             ) AS in_review,
             (
                 SELECT COUNT(*)

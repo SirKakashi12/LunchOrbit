@@ -322,6 +322,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["withdraw_application"
         require_once '../private/database.php';
         require_once 'model.php';
         require_once 'contr.php';
+        require_once '../private/recruitment_model.php';
+        require_once '../private/recruitment_contr.php';
 
         $user_id = (int) $_SESSION["user_id"];
         $jobseekersId = require_jobseeker_profile($pdo, $user_id);
@@ -331,19 +333,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["withdraw_application"
             exit();
         }
 
-        $withdrawn = withdraw_jobseeker_application($pdo, $jobseekersId, $applicationId);
+        // Ownership: the application must belong to this job seeker
+        $application = get_application_for_participant($pdo, $applicationId, $user_id);
 
-        if ($withdrawn) {
-            $_SESSION["jobseeker_notice"] = "Application withdrawn.";
-        } else {
+        if ($application === false || (int) $application["jobseekers_id"] !== $jobseekersId) {
             $_SESSION["errors_jobseeker"] = [
-                "withdraw" => "That application can no longer be withdrawn.",
+                "withdraw" => "That application could not be found.",
             ];
+        } else {
+            $errors = change_application_status(
+                $pdo,
+                $application,
+                "withdrawn",
+                $user_id,
+                "Withdrawn by the applicant.",
+                "job_seeker"
+            );
+
+            if (empty($errors)) {
+                $_SESSION["jobseeker_notice"] = "Application withdrawn.";
+            } else {
+                $_SESSION["errors_jobseeker"] = [
+                    "withdraw" => "That application can no longer be withdrawn.",
+                ];
+            }
         }
 
         header("Location: view.php?page=applications");
         exit();
     } catch (Exception $e) {
+        if (isset($pdo) && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
         die("Query Faild: " . $e->getMessage());
     }
 }
@@ -351,7 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["withdraw_application"
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["navigate"])) {
 
     $page = (string) $_POST["navigate"];
-    $allowedPages = ["dashboard", "jobs", "applications", "saved", "profile"];
+    $allowedPages = ["dashboard", "jobs", "applications", "saved", "profile", "interviews", "messages"];
 
     if (!in_array($page, $allowedPages, true)) {
         header("Location: view.php?page=dashboard");

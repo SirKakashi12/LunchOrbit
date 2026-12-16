@@ -31,6 +31,21 @@ echo '                <span>▣</span> Job Posts';
 echo '            </button>';
 echo '        </form>';
 
+// Interviews
+echo '        <form action="recruiters.php" method="POST">';
+echo '            <button type="submit" name="navigate" value="interviews" class="nav-link">';
+echo '                <span>◷</span> Interviews';
+echo '            </button>';
+echo '        </form>';
+
+// Messages
+echo '        <form action="recruiters.php" method="POST">';
+echo '            <button type="submit" name="navigate" value="messages" class="nav-link">';
+echo '                <span>✉</span> Messages';
+echo '            </button>';
+echo '        </form>';
+
+
 // Applicants
 echo '        <form action="recruiters.php" method="POST">';
 echo '            <button type="submit" name="navigate" value="applicants" class="nav-link">';

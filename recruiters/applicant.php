@@ -19,8 +19,7 @@ function applicant_label($value): string
     }
 
     $labels = [
-        "accepted" => "Approved",
-        "rejected" => "Declined",
+
         "junior_high_school" => "Junior High School",
         "senior_high_school" => "Senior High School",
         "vocational_certificate" => "Vocational Certificate",
@@ -76,8 +75,10 @@ function applicant_notices(): void
 
 function applicant_decision_form(int $applicationId, string $status, string $returnPage): void
 {
-    if ($status === "withdrawn") {
-        echo '<span class="applicant-muted">Withdrawn</span>';
+    $nextStatuses = allowed_next_statuses($status);
+
+    if ($nextStatuses === []) {
+        echo '<span class="applicant-muted">' . escape_value(applicant_label($status)) . '</span>';
         return;
     }
 
@@ -85,11 +86,11 @@ function applicant_decision_form(int $applicationId, string $status, string $ret
     echo '<input type="hidden" name="application_id" value="' . $applicationId . '">';
     echo '<input type="hidden" name="return_page" value="' . escape_value($returnPage) . '">';
 
-    if ($status !== "accepted") {
+    if (in_array("accepted", $nextStatuses, true)) {
         echo '<button type="submit" name="applicant_action" value="approve" class="applicant-approve">Approve</button>';
     }
 
-    if ($status !== "rejected") {
+    if (in_array("rejected", $nextStatuses, true)) {
         echo '<button type="submit" name="applicant_action" value="decline" class="applicant-decline">Decline</button>';
     }
 
@@ -99,7 +100,7 @@ function applicant_decision_form(int $applicationId, string $status, string $ret
 $applicants = $_SESSION["applicantData"] ?? [];
 $jobOptions = $_SESSION["applicantJobOptions"] ?? [];
 $selectedJob = (int) ($_SESSION["applicantJobFilter"] ?? 0);
-
+$selectedStatus = (string) ($_SESSION["applicantStatusFilter"] ?? "");
 if (($_GET["page"] ?? "") === "applicants"):
     applicant_notices();
 ?>
@@ -115,6 +116,15 @@ if (($_GET["page"] ?? "") === "applicants"):
         <?php foreach ($jobOptions as $job): ?>
             <option value="<?= (int) $job["job_id"] ?>"<?= $selectedJob === (int) $job["job_id"] ? " selected" : "" ?>>
                 <?= escape_value($job["job_title"]) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+    <label for="status_filter">Status</label>
+    <select name="status_filter" id="status_filter">
+        <option value="">All statuses</option>
+        <?php foreach (application_status_list() as $statusOption): ?>
+            <option value="<?= escape_value($statusOption) ?>"<?= $selectedStatus === $statusOption ? " selected" : "" ?>>
+                <?= escape_value(application_status_label($statusOption)) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -180,6 +190,12 @@ if (($_GET["page"] ?? "") === "applicants"):
 
                     <td>
                         <?= escape_value(applicant_label($status)) ?>
+                        <?php if (!empty($applicant["next_interview_at"])): ?>
+                            <br>
+                            <span class="rc-badge rc-badge-interview">
+                                Interview <?= escape_value(date("M j, g:i A", strtotime((string) $applicant["next_interview_at"]))) ?>
+                            </span>
+                        <?php endif; ?>
                     </td>
 
                     <td>
@@ -227,6 +243,7 @@ if (($_GET["page"] ?? "") === "applicants"):
 
 <form action="recruiters.php" method="POST" class="applicant-profile-nav">
     <input type="hidden" name="job_filter" value="<?= $selectedJob ?>">
+    <input type="hidden" name="status_filter" value="<?= escape_value($selectedStatus) ?>">
     <button type="submit" name="navigate" value="applicants" class="job-btn job-btn-secondary">Back to Applicants</button>
 </form>
 
@@ -257,6 +274,7 @@ if (($_GET["page"] ?? "") === "applicants"):
     <?php endif; ?>
 </table>
 <?php require "applicant_documents.php"; ?>
+
 <table class="profile-table">
     <tr>
         <td>Personal Info</td>
@@ -437,6 +455,8 @@ if (($_GET["page"] ?? "") === "applicants"):
         </td>
     </tr>
 </table>
+<?php require "applicant_recruitment.php"; ?>
+
 
 <?php endif; ?>
 <?php endif; ?>

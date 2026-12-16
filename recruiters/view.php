@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require_once "../private/session.php";
+require_once "../private/recruitment_contr.php";
+require_once "../public/recruitment_views.php";
 
 $page = (string) ($_GET["page"] ?? "");
 
@@ -12,11 +14,55 @@ if ($page === "dashboard") {
 
     require_once "../private/database.php";
     require_once "model.php";
+    require_once "../private/recruitment_model.php";
+
 
     $_SESSION["dashboardData"] = get_recruiter_dashboard(
         $pdo,
         (int) $_SESSION["user_id"]
     );
+
+    $_SESSION["dashboardData"]["upcoming_interviews"] = count_upcoming_interviews($pdo, (int) $_SESSION["user_id"]);
+    $_SESSION["dashboardData"]["unread_messages"] = count_unread_messages($pdo, (int) $_SESSION["user_id"]);
+}
+
+if (in_array($page, ["applicant", "interviews", "messages"], true)) {
+    if (!isset($_SESSION["user_id"])) {
+        header("Location: ../signIn/view.php");
+        exit();
+    }
+
+    require_once "../private/database.php";
+    require_once "model.php";
+    require_once "../private/recruitment_model.php";
+
+    $recruiterUserId = (int) $_SESSION["user_id"];
+
+    // Only recruiters may use these pages
+    if (get_recruiter_user_info($pdo, $recruiterUserId) === false) {
+        header("Location: ../signIn/view.php");
+        exit();
+    }
+
+    if ($page === "applicant") {
+        $_SESSION["applicantRecruitment"] = build_application_detail(
+            $pdo,
+            (int) ($_GET["application_id"] ?? 0),
+            $recruiterUserId
+        );
+    }
+
+    if ($page === "interviews") {
+        $_SESSION["interviewData"] = split_interviews_by_time(get_user_interviews($pdo, $recruiterUserId));
+    }
+
+    if ($page === "messages") {
+        $_SESSION["messageData"] = build_message_page_data(
+            $pdo,
+            $recruiterUserId,
+            (int) ($_GET["application_id"] ?? 0)
+        );
+    }
 }
 
 function display_username():void{
@@ -76,6 +122,7 @@ function check_profile_errors(): void
     <title>LunchOrbit - Recruiter Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../public/documents.css">
+    <link rel="stylesheet" href="../public/recruitment.css">
 </head>
 <body>
 
@@ -116,10 +163,13 @@ function check_profile_errors(): void
 
                     <!-- taee -->
                     <?php 
-                     require_once "dashboard.php"; 
-                     require_once "profile.php"; 
-                     require_once "jobposting.php"; 
-                     require_once "applicant.php"; 
+                        require_once "dashboard.php";
+                        require_once "profile.php";
+                        require_once "jobposting.php";
+                        require_once "interview_cards.php";
+                        require_once "applicant.php";
+                        require_once "interviews.php";
+                        require_once "messages.php";
 
 
                      ?>
@@ -233,4 +283,9 @@ unset($_SESSION["applicantData"]);
 unset($_SESSION["applicantJobOptions"]);
 unset($_SESSION["applicantProfile"]);
 unset($_SESSION["dashboardData"]);
+
+unset($_SESSION["applicantRecruitment"]);
+unset($_SESSION["interviewData"]);
+unset($_SESSION["messageData"]);
+unset($_SESSION["interviewFormInput"]);
 ?>

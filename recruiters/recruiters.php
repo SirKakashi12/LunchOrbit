@@ -173,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["navigate"])) {
 
     $page = $_POST["navigate"];
 
-    $allowedPages = ["dashboard", "company", "jobs", "applicants"];
+    $allowedPages = ["dashboard", "company", "jobs", "applicants", "interviews", "messages"];
 
     if (!in_array($page, $allowedPages, true)) {
         header("Location: view.php");
@@ -260,17 +260,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["navigate"])) {
 
             $user_id = (int) $_SESSION["user_id"];
             $jobFilter = (int) ($_POST["job_filter"] ?? 0);
+            $statusFilter = (string) ($_POST["status_filter"] ?? "");
 
             if ($jobFilter > 0 && get_owned_job_post($pdo, $user_id, $jobFilter) === false) {
                 $jobFilter = 0;
             }
 
+            require_once '../private/recruitment_contr.php';
+
+            if (!in_array($statusFilter, application_status_list(), true)) {
+                $statusFilter = "";
+            }
+
             $_SESSION["applicantJobFilter"] = $jobFilter;
+            $_SESSION["applicantStatusFilter"] = $statusFilter;
             $_SESSION["applicantJobOptions"] = get_recruiter_job_postings($pdo, $user_id);
             $_SESSION["applicantData"] = get_recruiter_applicants(
                 $pdo,
                 $user_id,
-                $jobFilter
+                $jobFilter,
+                $statusFilter
             );
 
         } catch (Exception $e) {
@@ -511,13 +520,23 @@ if ($isJobGet || $isJobSave || $isJobClose || $isJobDelete) {
         die("Query Faild: " . $e->getMessage());
     }
 }
-
 $applicantAction = (string) ($_POST["applicant_action"] ?? "");
-$isApplicantView = $_SERVER["REQUEST_METHOD"] === "POST" && $applicantAction === "view";
-$isApplicantDecision = $_SERVER["REQUEST_METHOD"] === "POST"
-    && ($applicantAction === "approve" || $applicantAction === "decline");
+$statusActions = ["approve", "decline", "update_status"];
+$interviewActions = [
+    "schedule_interview" => "Interview scheduled.",
+    "reschedule_interview" => "Interview rescheduled.",
+    "cancel_interview" => "Interview cancelled.",
+    "complete_interview" => "Interview marked as completed.",
+];
 
-if ($isApplicantView || $isApplicantDecision) {
+$isApplicantRequest = $_SERVER["REQUEST_METHOD"] === "POST"
+    && (
+        $applicantAction === "view"
+        || in_array($applicantAction, $statusActions, true)
+        || isset($interviewActions[$applicantAction])
+    );
+
+if ($isApplicantRequest) {
     if (!isset($_SESSION["user_id"])) {
         header("Location: ../signIn/view.php");
         exit();
@@ -527,9 +546,15 @@ if ($isApplicantView || $isApplicantDecision) {
         require_once "../private/database.php";
         require_once "model.php";
         require_once "contr.php";
+        require_once "../private/recruitment_model.php";
+        require_once "../private/recruitment_contr.php";
 
         $user_id = (int) $_SESSION["user_id"];
         $applicationId = (int) ($_POST["application_id"] ?? 0);
+        $jobFilter = (int) ($_SESSION["applicantJobFilter"] ?? 0);
+        $statusFilter = (string) ($_SESSION["applicantStatusFilter"] ?? "");
+
+        // Ownership: only the recruiter of this job post can continue
         $application = $applicationId > 0
             ? get_owned_application($pdo, $user_id, $applicationId)
             : false;
@@ -539,17 +564,13 @@ if ($isApplicantView || $isApplicantDecision) {
                 "application_missing" => "That application could not be found.",
             ];
             $_SESSION["applicantJobOptions"] = get_recruiter_job_postings($pdo, $user_id);
-            $_SESSION["applicantData"] = get_recruiter_applicants(
-                $pdo,
-                $user_id,
-                (int) ($_SESSION["applicantJobFilter"] ?? 0)
-            );
+            $_SESSION["applicantData"] = get_recruiter_applicants($pdo, $user_id, $jobFilter, $statusFilter);
 
             header("Location: view.php?page=applicants");
             exit();
         }
 
-        if ($isApplicantView) {
+        if ($applicantAction === "view") {
             $_SESSION["applicantProfile"] = get_applicant_profile_for_recruiter(
                 $pdo,
                 $user_id,
@@ -560,56 +581,112 @@ if ($isApplicantView || $isApplicantDecision) {
             exit();
         }
 
-        if (($application["status"] ?? "") === "withdrawn") {
-            $_SESSION["errors_applicant"] = [
-                "application_withdrawn" => "This applicant already withdrew.",
-            ];
-            header("Location: view.php?page=applicants");
-            exit();
-        }
+        $errors = [];
+        $notice = "";
 
-        $nextStatus = $applicantAction === "approve" ? "accepted" : "rejected";
-        update_owned_application_status($pdo, $user_id, $applicationId, $nextStatus);
+        if (in_array($applicantAction, $statusActions, true)) {
+            if ($applicantAction === "approve") {
+                $nextStatus = "accepted";
+            } elseif ($applicantAction === "decline") {
+                $nextStatus = "rejected";
+            } else {
+                $nextStatus = (string) ($_POST["new_status"] ?? "");
+            }
 
-        $jobClosed = false;
-        if ($nextStatus === "accepted") {
-            $jobClosed = close_job_when_vacancies_filled(
+            $errors = change_application_status(
                 $pdo,
+                $application,
+                $nextStatus,
                 $user_id,
-                (int) $application["job_id"]
+                (string) ($_POST["remarks"] ?? ""),
+                "recruiter"
             );
+
+            if (empty($errors)) {
+                $jobClosed = false;
+
+                if ($nextStatus === "accepted") {
+                    $jobClosed = close_job_when_vacancies_filled(
+                        $pdo,
+                        $user_id,
+                        (int) $application["job_id"]
+                    );
+                }
+
+                if ($nextStatus === "accepted" && $jobClosed) {
+                    $notice = "Applicant approved. "
+                        . $application["job_title"]
+                        . " is now closed because the approved applicants match the vacancies.";
+                } elseif ($nextStatus === "accepted") {
+                    $notice = "Applicant approved.";
+                } elseif ($nextStatus === "rejected") {
+                    $notice = "Applicant declined.";
+                } else {
+                    $notice = "Status updated to " . application_status_label($nextStatus) . ".";
+                }
+            }
+        } elseif ($applicantAction === "schedule_interview") {
+            $validated = validate_interview_input($_POST);
+            $errors = $validated["errors"];
+
+            if (empty($errors)) {
+                $errors = schedule_interview($pdo, $application, $validated["interview"], $user_id);
+            }
+
+            if (!empty($errors)) {
+                $_SESSION["interviewFormInput"] = $validated["form"];
+            } else {
+                $notice = $interviewActions[$applicantAction];
+                unset($_SESSION["interviewFormInput"]);
+            }
+        } else {
+            // reschedule_interview / cancel_interview / complete_interview
+            $errors = manage_interview(
+                $pdo,
+                $application,
+                (int) ($_POST["interview_id"] ?? 0),
+                str_replace("_interview", "", $applicantAction),
+                $_POST
+            );
+
+            if (empty($errors)) {
+                $notice = $interviewActions[$applicantAction];
+            }
         }
 
-        $jobFilter = (int) ($_SESSION["applicantJobFilter"] ?? 0);
+        if (!empty($errors)) {
+            $_SESSION["errors_applicant"] = $errors;
+        } else {
+            $_SESSION["applicant_notice"] = $notice;
+        }
+
         $_SESSION["applicantJobOptions"] = get_recruiter_job_postings($pdo, $user_id);
-        $_SESSION["applicantData"] = get_recruiter_applicants($pdo, $user_id, $jobFilter);
+        $_SESSION["applicantData"] = get_recruiter_applicants($pdo, $user_id, $jobFilter, $statusFilter);
         $_SESSION["applicantProfile"] = get_applicant_profile_for_recruiter(
             $pdo,
             $user_id,
             $applicationId
         );
 
-        if ($nextStatus === "accepted" && $jobClosed) {
-            $_SESSION["applicant_notice"] = "Applicant approved. "
-                . $application["job_title"]
-                . " is now closed because the approved applicants match the vacancies.";
-        } elseif ($nextStatus === "accepted") {
-            $_SESSION["applicant_notice"] = "Applicant approved.";
-        } else {
-            $_SESSION["applicant_notice"] = "Applicant declined.";
-        }
-
         $returnPage = (string) ($_POST["return_page"] ?? "applicants");
+
         if ($returnPage === "applicant") {
             header("Location: view.php?page=applicant&application_id=" . $applicationId);
+            exit();
+        }
+
+        if ($returnPage === "interviews") {
+            header("Location: view.php?page=interviews");
             exit();
         }
 
         header("Location: view.php?page=applicants");
         exit();
     } catch (Exception $e) {
+        if (isset($pdo) && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
         die("Query Faild: " . $e->getMessage());
     }
 }
-
-

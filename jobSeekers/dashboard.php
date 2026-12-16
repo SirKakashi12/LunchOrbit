@@ -7,6 +7,8 @@ if (isset($_GET["page"]) && $_GET["page"] === "dashboard") {
     $myApplications = (int) ($dashboard["my_applications"] ?? 0);
     $savedJobs = (int) ($dashboard["saved_jobs"] ?? 0);
     $recentApplications = $dashboard["recent_applications"] ?? [];
+    $upcomingInterviews = (int) ($dashboard["upcoming_interviews"] ?? 0);
+    $unreadMessages = (int) ($dashboard["unread_messages"] ?? 0);
 
     echo '<div class="welcome-section">';
     echo '    <h2>Welcome back, ' . escape_value($_SESSION["user_username"] ?? "Job Seeker") . '!</h2>';
@@ -23,6 +25,16 @@ if (isset($_GET["page"]) && $_GET["page"] === "dashboard") {
     echo '    <div class="stat-card">';
     echo '        <p>My Applications</p>';
     echo '        <h2>' . escape_value($myApplications) . '</h2>';
+    echo '    </div>';
+
+    echo '    <div class="stat-card">';
+    echo '        <p>Upcoming Interviews</p>';
+    echo '        <h2>' . escape_value($upcomingInterviews) . '</h2>';
+    echo '    </div>';
+
+    echo '    <div class="stat-card">';
+    echo '        <p>Unread Messages</p>';
+    echo '        <h2>' . escape_value($unreadMessages) . '</h2>';
     echo '    </div>';
 
     echo '    <div class="stat-card">';

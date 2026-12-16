@@ -12,6 +12,9 @@ require_once "model.php";
 require_once "contr.php";
 require_once "documents_model.php";
 require_once "documents_contr.php";
+require_once "../private/recruitment_model.php";
+require_once "../private/recruitment_contr.php";
+require_once "../public/recruitment_views.php";
 
 function escape_value($value): string
 {
@@ -88,7 +91,7 @@ if (get_jobseeker_user_info($pdo, $user_id) === false) {
     exit();
 }
 
-$allowedPages = ["dashboard", "jobs", "job", "applications", "saved", "profile"];
+$allowedPages = ["dashboard", "jobs", "job", "applications", "application", "saved", "profile", "interviews", "messages"];
 $page = (string) ($_GET["page"] ?? "dashboard");
 
 if (!in_array($page, $allowedPages, true)) {
@@ -100,6 +103,8 @@ $seekerId = $jobseekersId === false ? 0 : $jobseekersId;
 
 if ($page === "dashboard") {
     $_SESSION["dashboardData"] = get_jobseeker_dashboard($pdo, $user_id);
+    $_SESSION["dashboardData"]["upcoming_interviews"] = count_upcoming_interviews($pdo, $user_id);
+    $_SESSION["dashboardData"]["unread_messages"] = count_unread_messages($pdo, $user_id);
 }
 
 if ($page === "jobs") {
@@ -128,6 +133,22 @@ if ($page === "applications") {
     $_SESSION["applicationData"] = get_jobseeker_applications($pdo, $seekerId);
 }
 
+if ($page === "application") {
+    $_SESSION["applicationDetail"] = build_application_detail(
+        $pdo,
+        (int) ($_GET["application_id"] ?? 0),
+        $user_id
+    );
+}
+
+if ($page === "interviews") {
+    $_SESSION["interviewData"] = split_interviews_by_time(get_user_interviews($pdo, $user_id));
+}
+
+if ($page === "messages") {
+    $_SESSION["messageData"] = build_message_page_data($pdo, $user_id, (int) ($_GET["application_id"] ?? 0));
+}
+
 if ($page === "saved") {
     $_SESSION["savedJobData"] = get_jobseeker_saved_jobs($pdo, $seekerId);
 }
@@ -148,6 +169,9 @@ $pageCopy = [
     "applications" => ["My Applications", "Track the roles you have applied for."],
     "saved" => ["Saved Jobs", "Come back to roles you want to apply for."],
     "profile" => ["My Profile", "Keep your contact details and job preferences up to date."],
+    "application" => ["Application Details", "Follow your recruitment progress."],
+    "interviews" => ["My Interviews", "See your scheduled interviews."],
+    "messages" => ["Messages", "Chat with recruiters about your applications."],
 ];
 
 $pageTitle = $pageCopy[$page][0];
@@ -213,6 +237,7 @@ function check_profile_errors(): void
     <title>LunchOrbit - <?php echo escape_value($pageTitle); ?></title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="../public/documents.css">
+        <link rel="stylesheet" href="../public/recruitment.css">
 </head>
 <body>
 
@@ -252,10 +277,17 @@ function check_profile_errors(): void
                     <?php
                      require_once "dashboard.php";
                      require_once "findjob.php";
+
                      require_once "applications.php";
+                     require_once "interviews.php";
+                     require_once "application_details.php";
+                     require_once "messages.php";
+                     require_once "savedjob.php";
+
                      require_once "savedjob.php";
                      require_once "profile_documents.php";
                      require_once "profile.php";
+
                      ?>
 
             </section>
@@ -358,4 +390,7 @@ unset($_SESSION["currentJob"]);
 unset($_SESSION["applicationData"]);
 unset($_SESSION["savedJobData"]);
 unset($_SESSION["profileDocuments"]);
+unset($_SESSION["applicationDetail"]);
+unset($_SESSION["interviewData"]);
+unset($_SESSION["messageData"]);
 ?>

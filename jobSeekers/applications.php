@@ -39,7 +39,7 @@ if (($_GET["page"] ?? "") === "applications"):
 
                 <?php
                     $status = (string) ($application["status"] ?? "");
-                    $canWithdraw = in_array($status, ["pending", "reviewing", "shortlisted", "interview"], true);
+                    $canWithdraw = can_jobseeker_withdraw($status);
                 ?>
 
                 <tr>
@@ -70,15 +70,19 @@ if (($_GET["page"] ?? "") === "applications"):
                     </td>
 
                     <td>
+                        <form action="view.php" method="GET">
+                            <input type="hidden" name="page" value="application">
+                            <input type="hidden" name="application_id" value="<?= escape_value($application["application_id"] ?? "") ?>">
+                            <button type="submit" class="job-btn job-btn-secondary">Details</button>
+                        </form>
+
                         <?php if ($canWithdraw): ?>
-                            <form action="jobSeekers.php" method="POST">
+                            <form action="jobSeekers.php" method="POST" style="margin-top:6px;" onsubmit="return confirm('Withdraw this application?');">
                                 <input type="hidden" name="application_id" value="<?= escape_value($application["application_id"] ?? "") ?>">
                                 <button type="submit" name="withdraw_application" value="1" class="job-btn job-btn-danger">
                                     Withdraw
                                 </button>
                             </form>
-                        <?php else: ?>
-                            —
                         <?php endif; ?>
                     </td>
                 </tr>
