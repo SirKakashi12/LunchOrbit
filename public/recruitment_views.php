@@ -54,11 +54,20 @@ function render_stage_progress(string $status): void
     }
 }
 
-// Conversation list + chat panel. The chat itself is filled by public/messages.js.
-function render_chat_page(array $data): void
+// Conversation list + chat panel. Plain PHP and an HTML form: no JavaScript.
+// $form_action is the request handler of the current module (recruiters.php or jobSeekers.php).
+function render_chat_page(array $data, string $form_action): void
 {
     $conversations = $data["conversations"] ?? [];
     $selected = $data["selected"] ?? null;
+    $messages = $data["messages"] ?? [];
+    $canSend = (bool) ($data["can_send"] ?? false);
+    $notice = (string) ($data["notice"] ?? "");
+
+    // Set by private/messages_handler.php just before it redirects back here
+    $chatErrors = (array) ($_SESSION["errors_messages"] ?? []);
+    $draft = (string) ($_SESSION["messageDraft"] ?? "");
+    unset($_SESSION["errors_messages"], $_SESSION["messageDraft"]);
     ?>
     <div class="rc-chat-layout">
 
@@ -82,23 +91,45 @@ function render_chat_page(array $data): void
         </aside>
 
         <section class="rc-chat-panel">
+            <?php foreach ($chatErrors as $chatError): ?>
+                <p class="rc-chat-error"><?= rc_escape($chatError) ?></p>
+            <?php endforeach; ?>
+
             <?php if ($selected === null): ?>
                 <p class="rc-muted">Select a conversation to start chatting.</p>
             <?php else: ?>
-                <div id="chat" class="rc-chat" data-endpoint="messages_ajax.php" data-application-id="<?= (int) $selected["application_id"] ?>">
+                <div id="chat" class="rc-chat">
                     <div class="rc-chat-head">
                         <strong><?= rc_escape($selected["counterpart_name"]) ?></strong>
                         <span class="rc-muted"><?= rc_escape($selected["job_title"]) ?> &middot; <?= rc_escape(application_status_label((string) $selected["status"])) ?></span>
                     </div>
 
-                    <p class="rc-chat-state">Loading messages...</p>
-                    <div class="rc-chat-messages" aria-live="polite"></div>
-                    <p class="rc-chat-notice" hidden></p>
-                    <p class="rc-chat-error" hidden></p>
+                    <div class="rc-chat-messages">
+                        <div class="rc-chat-thread">
+                            <?php if ($messages === []): ?>
+                                <p class="rc-chat-state">No messages yet.</p>
+                            <?php endif; ?>
 
-                    <form class="rc-chat-form">
-                        <textarea rows="2" maxlength="2000" placeholder="Type a message... (Enter to send, Shift+Enter for a new line)"></textarea>
-                        <button type="submit" class="job-btn job-btn-primary">Send</button>
+                            <?php foreach ($messages as $message): ?>
+                                <div class="rc-bubble <?= $message["mine"] ? "rc-bubble-mine" : "rc-bubble-theirs" ?>">
+                                    <div class="rc-bubble-text"><?= rc_escape($message["body"]) ?></div>
+                                    <div class="rc-bubble-time">
+                                        <strong><?= $message["mine"] ? "You" : rc_escape($selected["counterpart_name"]) ?></strong>
+                                        &middot; <?= rc_escape($message["time"]) ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <?php if ($notice !== ""): ?>
+                        <p class="rc-chat-notice"><?= rc_escape($notice) ?></p>
+                    <?php endif; ?>
+
+                    <form action="<?= rc_escape($form_action) ?>" method="POST" class="rc-chat-form">
+                        <input type="hidden" name="application_id" value="<?= (int) $selected["application_id"] ?>">
+                        <textarea name="body" rows="2" maxlength="<?= MESSAGE_MAX_LENGTH ?>" placeholder="Type a message..." required<?= $canSend ? "" : " disabled" ?>><?= rc_escape($draft) ?></textarea>
+                        <button type="submit" name="send_message" value="1" class="job-btn job-btn-primary"<?= $canSend ? "" : " disabled" ?>>Send</button>
                     </form>
                 </div>
             <?php endif; ?>

@@ -370,6 +370,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["withdraw_application"
     }
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["send_message"])) {
+    require_once '../private/messages_handler.php';
+    handle_send_message_request("job_seeker");
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["navigate"])) {
 
     $page = (string) $_POST["navigate"];

@@ -4,5 +4,5 @@
 // in public/recruitment_views.php. Data comes from $_SESSION["messageData"] (set in view.php).
 
 if (($_GET["page"] ?? "") === "messages") {
-    render_chat_page($_SESSION["messageData"] ?? ["conversations" => [], "selected" => null]);
+    render_chat_page($_SESSION["messageData"] ?? ["conversations" => [], "selected" => null], "recruiters.php");
 }

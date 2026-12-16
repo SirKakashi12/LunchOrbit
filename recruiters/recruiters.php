@@ -30,6 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["logout"])) {
     exit();
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["send_message"])) {
+    require_once '../private/messages_handler.php';
+    handle_send_message_request("recruiter");
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["personal_update"])) {
 
     $username = $_POST["username"] ?? "";

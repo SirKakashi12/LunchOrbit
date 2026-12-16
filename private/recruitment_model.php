@@ -436,27 +436,33 @@ function insert_message(PDO $pdo, int $conversation_id, int $sender_user_id, str
     return (int) $pdo->lastInsertId();
 }
 
-// Messages newer than $after_id (0 = from the start), oldest first.
-function get_conversation_messages(PDO $pdo, int $application_id, int $after_id): array
+// The latest 200 messages of this application's conversation, oldest first.
+function get_conversation_messages(PDO $pdo, int $application_id): array
 {
     $query = "
         SELECT
-            m.message_id,
-            m.sender_user_id,
-            m.message_body,
-            m.created_at
-        FROM messages m
-        INNER JOIN conversations c
-            ON m.conversation_id = c.conversation_id
-        WHERE c.application_id = :application_id
-        AND m.message_id > :after_id
-        ORDER BY m.message_id ASC
-        LIMIT 200
+            latest.message_id,
+            latest.sender_user_id,
+            latest.message_body,
+            latest.created_at
+        FROM (
+            SELECT
+                m.message_id,
+                m.sender_user_id,
+                m.message_body,
+                m.created_at
+            FROM messages m
+            INNER JOIN conversations c
+                ON m.conversation_id = c.conversation_id
+            WHERE c.application_id = :application_id
+            ORDER BY m.message_id DESC
+            LIMIT 200
+        ) latest
+        ORDER BY latest.message_id ASC
     ";
 
     $stmt = $pdo->prepare($query);
     $stmt->bindValue(":application_id", $application_id, PDO::PARAM_INT);
-    $stmt->bindValue(":after_id", $after_id, PDO::PARAM_INT);
     $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);

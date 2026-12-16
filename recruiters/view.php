@@ -180,7 +180,6 @@ function check_profile_errors(): void
 
     </div>
 
-<script src="../public/messages.js"></script>
 <script>
     
 document.querySelectorAll(".profile-table").forEach(table => {

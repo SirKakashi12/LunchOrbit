@@ -470,6 +470,51 @@ function validate_message_body(string $body): array
     return ["body" => $body, "error" => ""];
 }
 
+function messaging_closed_notice(string $status): string
+{
+    return "Messaging is not available while this application is "
+        . application_status_label($status)
+        . ". You can still read the earlier messages.";
+}
+
+// Validates and saves one message. Returns [] on success, or an array of error messages.
+// $expected_role is "recruiter" or "job_seeker": the module that received the form.
+function send_message_for_participant(PDO $pdo, int $application_id, int $user_id, string $expected_role, string $body): array
+{
+    // Ownership: only the recruiter or job seeker of this application may continue
+    $application = $application_id > 0
+        ? get_application_for_participant($pdo, $application_id, $user_id)
+        : false;
+
+    if ($application === false) {
+        return ["conversation" => "Conversation not found."];
+    }
+
+    $role = (int) $application["recruiter_user_id"] === $user_id ? "recruiter" : "job_seeker";
+
+    if ($role !== $expected_role) {
+        return ["conversation" => "Conversation not found."];
+    }
+
+    // The status is checked on every send, not only when the page was opened
+    $status = (string) $application["status"];
+
+    if (!can_message_for_status($status)) {
+        return ["conversation" => messaging_closed_notice($status)];
+    }
+
+    $checked = validate_message_body($body);
+
+    if ($checked["error"] !== "") {
+        return ["message" => $checked["error"]];
+    }
+
+    $conversationId = get_or_create_conversation_id($pdo, $application_id);
+    insert_message($pdo, $conversationId, $user_id, $checked["body"]);
+
+    return [];
+}
+
 function build_message_page_data(PDO $pdo, int $user_id, int $selected_application_id): array
 {
     $conversations = get_conversation_list($pdo, $user_id, messaging_allowed_statuses());
@@ -486,9 +531,45 @@ function build_message_page_data(PDO $pdo, int $user_id, int $selected_applicati
         $selected = $conversations[0];
     }
 
+    $messages = [];
+    $canSend = false;
+    $notice = "";
+
+    if ($selected !== null) {
+        $applicationId = (int) $selected["application_id"];
+        $status = (string) $selected["status"];
+
+        $canSend = can_message_for_status($status);
+        $notice = $canSend ? "" : messaging_closed_notice($status);
+
+        foreach (get_conversation_messages($pdo, $applicationId) as $row) {
+            $messages[] = [
+                "message_id" => (int) $row["message_id"],
+                "mine" => (int) $row["sender_user_id"] === $user_id,
+                "body" => (string) $row["message_body"],
+                "time" => format_datetime_label((string) $row["created_at"]),
+            ];
+        }
+
+        // Opening a conversation marks the other person's messages as read
+        mark_messages_read($pdo, $applicationId, $user_id);
+
+        // The list above was loaded before that, so clear its unread badge here
+        $selected["unread_count"] = 0;
+
+        foreach ($conversations as $index => $conversation) {
+            if ((int) $conversation["application_id"] === $applicationId) {
+                $conversations[$index]["unread_count"] = 0;
+            }
+        }
+    }
+
     return [
         "conversations" => $conversations,
         "selected" => $selected,
+        "messages" => $messages,
+        "can_send" => $canSend,
+        "notice" => $notice,
     ];
 }
 
