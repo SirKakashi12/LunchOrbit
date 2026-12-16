@@ -180,9 +180,7 @@ function check_profile_errors(): void
 
     </div>
 
-</body>
-</html>
-
+<script src="../public/messages.js"></script>
 <script>
     
 document.querySelectorAll(".profile-table").forEach(table => {
@@ -274,6 +272,8 @@ document.getElementById("new-skill")?.addEventListener("keydown", function(event
 
 
 </script>
+</body>
+</html>
 <?php
 unset($_SESSION["profileInfo"]);
 unset($_SESSION["errors_profile"]);
